@@ -48,6 +48,10 @@ Division. Bottom: the glide into the next step (drag). Steps on a place that is 
 ## Presets
 The factory presets set everything but Output. Your own are saved in `Documents / Umberfield Presets / Space Mod`.
 
+## The standalone window
+A maximize button in the upper right corner makes the panel as large as your screen allows. Dragging the corner stops at the
+edges of the screen. `Source/StandaloneApp.cpp` is shared, unchanged, by every Umberfield plugin.
+
 ## Processing
 `Source/dsp/ModEngines.h` holds the movements and `Source/dsp/WheelDsp.h` the wheel, both without JUCE. A movement you can't hear
 isn't worked out, only its place in its cycle.

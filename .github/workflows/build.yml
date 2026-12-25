@@ -72,10 +72,18 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item installer/Output/SpaceMod-Setup.exe dist/
 
+      # maximize, restore and the corner grip, clicked and dragged in the real window
+      - name: Window test
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./tests/window-test.ps1 "$PWD/build/SpaceMod_artefacts/Release/Standalone/Space Mod.exe" "$PWD/dist/window"
+
       - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
         with:
           name: SpaceMod-${{ matrix.name }}
           path: |
             dist/SpaceMod-Setup.exe
             dist/VST3
+            dist/window
             dist/SpaceMod-Linux.tar.gz

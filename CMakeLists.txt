@@ -56,6 +56,10 @@ target_sources(SpaceMod PRIVATE
     Source/dsp/WheelDsp.h
     Source/dsp/ModEngines.h)
 
+# the standalone window with a maximize button, shared by every Umberfield plugin
+target_sources(SpaceMod_Standalone PRIVATE Source/StandaloneApp.cpp)
+target_compile_definitions(SpaceMod_Standalone PRIVATE JUCE_USE_CUSTOM_PLUGIN_STANDALONE_APP=1)
+
 target_compile_definitions(SpaceMod PUBLIC
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
