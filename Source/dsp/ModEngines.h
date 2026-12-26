@@ -32,8 +32,8 @@ inline const Info& info (int type)
         { "Flange",         "REGEN",     "Feedback: none in the middle, hollow to the left, metallic to the right",         0.25f, 70.f, 78.f },
         { "Tape Flange",    "WEAR", "Wear: from fresh tape to an old reel, darker and less steady",               0.12f, 75.f, 30.f },
         { "Tremolo",        "SHAPE",     "Shape: lows against highs to the left, a smooth pulse in the middle, a chop to the right", 5.00f, 60.f, 50.f },
-        { "Vibrato",        "THROB",     "Throb: adds a pulse of level and treble to the pitch",                            4.80f, 40.f, 25.f },
-        { "Rotary Speaker", "HORN",      "Horn: from mostly the bass drum to mostly the treble horn",                       6.20f, 65.f, 55.f },
+        { "Vibrato",        "THROB",     "Throb: adds a pulse of level and treble to the pitch",                            4.80f, 70.f, 50.f },
+        { "Rotary Speaker", "HORN",      "Horn: from mostly the bass drum to mostly the treble horn",                       6.20f, 85.f, 60.f },
         { "Micro Pitch",    "DELAY",     "Delay of the two copies, from tight to wide",                                     0.20f, 40.f, 35.f },
         { "Phaser",         "REGEN",     "Feedback: from soft to vocal",                                                    0.40f, 70.f, 45.f } };
     return t[std::min (std::max (type, 0), numTypes - 1)];
