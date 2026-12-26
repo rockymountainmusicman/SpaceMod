@@ -33,7 +33,7 @@ inline const Info& info (int type)
         { "Tape Flange",    "WEAR", "Wear: from fresh tape to an old reel, darker and less steady",               0.12f, 75.f, 30.f },
         { "Tremolo",        "SHAPE",     "Shape: lows against highs to the left, a smooth pulse in the middle, a chop to the right", 5.00f, 60.f, 50.f },
         { "Vibrato",        "THROB",     "Throb: adds a pulse of level and treble to the pitch",                            4.80f, 70.f, 50.f },
-        { "Rotary Speaker", "HORN",      "Horn: from mostly the bass drum to mostly the treble horn",                       6.20f, 30.f, 60.f },
+        { "Rotary Speaker", "HORN",      "Horn: from mostly the bass drum to mostly the treble horn",                       6.20f, 50.f, 60.f },
         { "Micro Pitch",    "DELAY",     "Delay of the two copies, from tight to wide",                                     0.20f, 40.f, 35.f },
         { "Phaser",         "REGEN",     "Feedback: from soft to vocal",                                                    0.40f, 70.f, 45.f } };
     return t[std::min (std::max (type, 0), numTypes - 1)];
@@ -318,8 +318,9 @@ private:
             const float hg = 0.55f + 0.9f * col, dg = 1.45f - 0.9f * col, back = (float) (n - 1 - i);
             for (int c = 0; c < 2; ++c)
             {
-                // the cabinet hears both sides; the microphones stand a quarter and a bit apart
-                const double mic = c ? 0.17 : -0.17;
+                // the cabinet hears both sides; the microphones stand close together when it is gentle, and move apart with depth, so that
+                // the guitar stays in the middle until the full swing from side to side is asked for
+                const double apart = 0.03 + 0.14 * d * d, mic = c ? apart : -apart;
                 const float fh = (float) std::cos (2.0 * pi * (ph + mic)), fd = (float) std::cos (2.0 * pi * (pd + mic));
                 const float dh = back + base - reach * std::min (1.0f, 1.3f * d) * fh;
                 const float a = mono (h, dh), wall = mono (h, back + (float) (0.0043 * sr) + reach * d * fh);          // the far wall, facing the other way
@@ -331,7 +332,7 @@ private:
                 hi *= (1.0f - 0.72f * d * away) * (1.0f + 0.42f * d);
                 float lo = split3[c].lp (mono (h, back + base - 0.35f * reach * d * fd)); lo = split4[c].lp (lo);
                 lo *= (1.0f - 0.5f * d * (0.5f - 0.5f * fd)) * (1.0f + 0.26f * d);
-                out[c][i] = 1.16f * (hi * hg + lo * dg);
+                out[c][i] = 1.16f * (lo * dg - hi * hg);                                       // a minus: added, the two halves cancel at 800 Hz
             }
         }
     }
