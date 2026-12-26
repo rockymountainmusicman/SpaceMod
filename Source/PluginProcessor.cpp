@@ -1,5 +1,6 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include "bookends/BookendsStrip.h"
 
 using APF = juce::AudioParameterFloat;
 using APB = juce::AudioParameterBool;
@@ -112,7 +113,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout SpaceModProcessor::createLay
 SpaceModProcessor::SpaceModProcessor()
     : AudioProcessor (BusesProperties().withInput ("Input", juce::AudioChannelSet::stereo(), true)
                                        .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
-      apvts (*this, nullptr, "SPACEMOD", createLayout())
+      apvts (*this, nullptr, "SPACEMOD", umberfield::Bookends::with (createLayout()))
 {
     auto raw = [this] (const juce::String& id) { auto* p = apvts.getRawParameterValue (id); jassert (p != nullptr); return p; };
     pMix = raw ("mix"); pOut = raw ("output"); pMode = raw ("mode"); pCurve = raw ("curve"); pSpeeds = raw ("speeds"); pHold = raw ("hold");
@@ -141,6 +142,7 @@ bool SpaceModProcessor::isBusesLayoutSupported (const BusesLayout& l) const
 //==============================================================================
 void SpaceModProcessor::prepareToPlay (double sampleRate, int)
 {
+    bookends.prepare (sampleRate);
     sr = sampleRate;
     procChannels = juce::jlimit (1, 2, getTotalNumOutputChannels());
     history.prepare (sampleRate);
@@ -203,6 +205,7 @@ mods::Settings SpaceModProcessor::slotSettings (int slot, double& lock, double q
 
 void SpaceModProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
 {
+    const auto bookended = bookends.around (buffer);
     juce::ScopedNoDenormals noDenormals;
     const int n = buffer.getNumSamples();
     const int numIn = getTotalNumInputChannels();
@@ -457,7 +460,7 @@ void SpaceModProcessor::applyPreset (int index)
     if (! juce::isPositiveAndBelow (index, (int) t.size())) return;
     const auto& p = t[(size_t) index];
 
-    for (auto* prm : getParameters())
+    for (auto* prm : umberfield::Bookends::others (getParameters()))
         if (auto* r = dynamic_cast<juce::RangedAudioParameter*> (prm))
             if (r->paramID != "output") r->setValueNotifyingHost (r->getDefaultValue());
 
@@ -482,7 +485,7 @@ void SpaceModProcessor::applyPreset (int index)
 }
 
 //==============================================================================
-juce::AudioProcessorEditor* SpaceModProcessor::createEditor() { return new SpaceModEditor (*this); }
+juce::AudioProcessorEditor* SpaceModProcessor::createEditor() { return umberfield::withBookends (new SpaceModEditor (*this), apvts); }
 
 void SpaceModProcessor::getStateInformation (juce::MemoryBlock& dest)
 {
@@ -491,6 +494,7 @@ void SpaceModProcessor::getStateInformation (juce::MemoryBlock& dest)
 
 void SpaceModProcessor::setStateInformation (const void* data, int size)
 {
+    bookends.off();   // songs from before Bookends open without it
     if (auto xml = getXmlFromBinary (data, size); xml != nullptr && xml->hasTagName (apvts.state.getType()))
         apvts.replaceState (juce::ValueTree::fromXml (*xml));
 }

@@ -4,6 +4,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "dsp/WheelDsp.h"
 #include "dsp/ModEngines.h"
+#include "bookends/Bookends.h"
 
 // Space Mod: SpaceWheel's wheel, with movements in place of rooms. Five places, each holding any of eight modulation effects,
 // and a motion program (rotate, ping-pong, random, a step sequence or by hand) that carries the sound from one to the next,
@@ -40,6 +41,7 @@ public:
     void setStateInformation (const void*, int) override;
 
     juce::AudioProcessorValueTreeState apvts;
+    umberfield::Bookends bookends { *this, apvts };   // the pedal's booster and Fetzer Valve, around the whole plugin
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
     static juce::String slotId (int slot, const char* what) { return "s" + juce::String (slot + 1) + what; }
     static juce::String stepId (int step, const char* what) { return "q" + juce::String (step + 1) + what; }
