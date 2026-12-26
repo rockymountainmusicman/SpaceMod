@@ -441,6 +441,7 @@ namespace
             { "Only Rotary Speaker", { { rotary } }, {}, {}, {} },
             { "Only Micro Pitch",    { { microPitch } }, {}, {}, {} },
             { "Only Phaser",         { { phaser } }, {}, {}, {} },
+            { "Magi-Vibe",           { { vibrato } }, { { umberfield::Bookends::switchId, 1 }, { umberfield::Bookends::volumeId, 0 } }, {}, {} },   // the pedal's two amplifiers around the vibrato
         };
         return t;
     }
